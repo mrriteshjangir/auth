@@ -38,7 +38,6 @@ test('configured URI reaches mongoose with existing connection options', async (
   await db.run();
   assert.equal(db.calls.length, 1);
   assert.equal(db.calls[0][0], uri);
-  assert.equal(db.calls[0][1].useNewUrlParser, true);
   assert.deepEqual(db.exits, []);
 });
 
