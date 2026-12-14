@@ -23,7 +23,7 @@ jobs:
       - name: Apply compatible audit fixes
         run: |
           npm uninstall config body-parser
-          npm install --save-exact mongoose@8 multer@2
+          npm install --save-exact mongoose@9 multer@2
           npm install --save-dev --save-exact concurrently@9 nodemon@3
           npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
           node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
@@ -36,7 +36,7 @@ jobs:
       - name: Record remaining dependency findings
         run: |
           npm audit --json > /tmp/dependency-audit.json || test "$?" -eq 1
-          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities));"
+          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities)); console.log('DEPENDENCY_FINDINGS='+JSON.stringify(Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))));"
       - name: Commit validated compatible changes
         run: |
           if git diff --quiet -- package.json package-lock.json; then exit 0; fi
