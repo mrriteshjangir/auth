@@ -1,4 +1,3 @@
 {
-    "mongoURI":
-    "set-in-env"
+  "mongoURI": ""
 }
