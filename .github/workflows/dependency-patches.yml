@@ -22,9 +22,9 @@ jobs:
           ref: cleanup/dependency-patches
       - name: Apply compatible audit fixes
         run: |
-          npm uninstall config body-parser
+          npm uninstall config body-parser uuid
           npm install --save-exact mongoose@9 multer@2
-          npm install --save-dev --save-exact concurrently@9 nodemon@3
+          npm install --save-dev --save-exact concurrently@9 nodemon@3.1.11
           npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
           node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
       - run: npm ci
