@@ -35,7 +35,16 @@ const storage = multer.diskStorage({
     }
 });
 
-let upload = multer({ storage });
+const allowedImages = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+let upload = multer({
+ storage,
+ limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+ fileFilter(req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (allowedImages[ext] !== file.mimetype) return cb(Object.assign(new Error('Unsupported image upload'), { status: 400 }));
+  cb(null, true);
+ }
+});
 
 router.route('/create').post(upload.single('photo'), (req, res) => {
 
