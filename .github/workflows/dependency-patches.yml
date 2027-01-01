@@ -1,0 +1,29 @@
+name: Validate dependencies and application
+on:
+  push:
+    branches: [main, cleanup/dependency-patches]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:4.4
+        ports: ['127.0.0.1:27017:27017']
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/cleanup_ci
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/db-integration.cjs
+      - run: node scripts/application-regression.cjs
+        env:
+          CLEANUP_PROJECT: auth
+      - run: npm audit --audit-level=low

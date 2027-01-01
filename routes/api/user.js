@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('node:crypto');
 let path = require('path');
 const router = express.Router();
 const Signup = require('../../models/Signup');
@@ -35,7 +35,16 @@ const storage = multer.diskStorage({
     }
 });
 
-let upload = multer({ storage });
+const allowedImages = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+let upload = multer({
+ storage,
+ limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+ fileFilter(req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (allowedImages[ext] !== file.mimetype) return cb(Object.assign(new Error('Unsupported image upload'), { status: 400 }));
+  cb(null, true);
+ }
+});
 
 router.route('/create').post(upload.single('photo'), (req, res) => {
 
